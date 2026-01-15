@@ -1,0 +1,646 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}Requester Dashboard - AI Marketplace{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- User Info -->
+    <div class="glass-effect rounded-xl p-6 mb-8 text-white">
+        <div class="flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-bold mb-2">
+                    <i class="fas fa-user-tie mr-2"></i>Requester Dashboard
+                </h2>
+                <p class="text-white/80">Welcome back, {{ user.get_full_name|default:user.username }}!</p>
+            </div>
+            <div class="text-right">
+                <div class="text-sm text-white/80">Wallet Balance</div>
+                <div class="text-xl font-bold">{{ profile.balance }} ETH</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="glass-effect rounded-xl p-6 text-white text-center">
+            <i class="fas fa-tasks text-3xl mb-4 text-blue-400"></i>
+            <div class="text-3xl font-bold">{{ stats.total_jobs }}</div>
+            <p class="text-white/80">Total Jobs</p>
+        </div>
+        <div class="glass-effect rounded-xl p-6 text-white text-center">
+            <i class="fas fa-play-circle text-3xl mb-4 text-green-400"></i>
+            <div class="text-3xl font-bold">{{ stats.active_jobs }}</div>
+            <p class="text-white/80">Active Jobs</p>
+        </div>
+        <div class="glass-effect rounded-xl p-6 text-white text-center">
+            <i class="fas fa-check-circle text-3xl mb-4 text-purple-400"></i>
+            <div class="text-3xl font-bold">{{ stats.completed_jobs }}</div>
+            <p class="text-white/80">Completed Jobs</p>
+        </div>
+        <div class="glass-effect rounded-xl p-6 text-white text-center">
+            <i class="fas fa-coins text-3xl mb-4 text-yellow-400"></i>
+            <div class="text-3xl font-bold">{{ stats.total_spent }} ETH</div>
+            <p class="text-white/80">Total Spent</p>
+        </div>
+    </div>
+
+    <!-- Create Job Button -->
+    <div class="text-center mb-8">
+        <button onclick="showCreateJobModal()" class="glass-effect bg-green-500/20 hover:bg-green-500/30 text-white font-bold py-3 px-6 rounded-lg transition">
+            <i class="fas fa-plus-circle mr-2"></i>Create New Job
+        </button>
+    </div>
+
+    <!-- Jobs List -->
+    <div class="glass-effect rounded-xl p-6">
+        <h3 class="text-xl font-bold text-white mb-6">
+            <i class="fas fa-list mr-2"></i>Your Jobs
+        </h3>
+        <div class="space-y-4">
+            {% for job in jobs %}
+            <div class="glass-effect rounded-lg p-4 text-white">
+                <div class="flex justify-between items-start">
+                    <div class="flex-1">
+                        <div class="flex items-center mb-2">
+                            <h4 class="font-bold text-lg">Job #{{ job.id }}</h4>
+                            <span class="ml-2 px-2 py-1 rounded text-xs
+                                {% if job.status == 0 %}bg-blue-500/20 text-blue-300{% elif job.status == 1 %}bg-yellow-500/20 text-yellow-300{% elif job.status == 2 %}bg-orange-500/20 text-orange-300{% elif job.status == 3 %}bg-purple-500/20 text-purple-300{% elif job.status == 4 %}bg-green-500/20 text-green-300{% else %}bg-gray-500/20 text-gray-300{% endif %}">
+                                {% if job.status == 0 %}Open{% elif job.status == 1 %}Bidding{% elif job.status == 2 %}Assigned{% elif job.status == 3 %}Running{% elif job.status == 4 %}Completed{% else %}Other{% endif %}
+                            </span>
+                        </div>
+                        <p class="text-white/80 text-sm mb-2">
+                            <i class="fas fa-cube mr-2"></i>{{ job.container_digest }}
+                        </p>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <span class="text-white/60">Input:</span>
+                                <span class="text-white/80">{{ job.input_cid }}</span>
+                            </div>
+                            <div>
+                                <span class="text-white/60">Expected:</span>
+                                <span class="text-white/80">{{ job.expected_output_cid }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right ml-4">
+                        <div class="text-lg font-bold mb-2">{{ job.payout_amount }} ETH</div>
+                        <div class="text-sm text-white/60">Deadline: {{ job.deadline|date:"M d, Y" }}</div>
+                        <div class="text-sm text-white/60">Created: {{ job.created_at|date:"M d, Y" }}</div>
+                        {% if job.status == 3 %}
+                        <div class="mt-2 pt-2 border-t border-white/20">
+                            <div class="text-sm text-white/60 mb-2">Work Submitted:</div>
+                            {% for submission in job.work_submissions.all %}
+                            <div class="bg-white/10 rounded p-2 mb-2">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <div class="text-xs text-white/60">By: {{ submission.operator }}</div>
+                                        <div class="text-xs text-white/60">{{ submission.submitted_at|date:"M d, H:i" }}</div>
+                                        {% if submission.output_file %}
+                                        <a href="{{ submission.output_file.url }}" download class="text-xs text-blue-300 hover:text-blue-200">
+                                            <i class="fas fa-download mr-1"></i>Download Output
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex gap-1">
+                                        <button onclick="verifyWork({{ submission.id }}, 'approve')" class="text-xs bg-green-500/20 hover:bg-green-500/30 text-green-300 px-2 py-1 rounded">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button onclick="verifyWork({{ submission.id }}, 'reject')" class="text-xs bg-red-500/20 hover:bg-red-500/30 text-red-300 px-2 py-1 rounded">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                {% if submission.notes %}
+                                <div class="text-xs text-white/60 mt-2">{{ submission.notes }}</div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        {% if job.status == 0 %}
+                        <button onclick="viewBids({{ job.id }})" class="mt-2 glass-effect bg-blue-500/20 hover:bg-blue-500/30 text-white font-bold py-2 px-4 rounded transition">
+                            <i class="fas fa-gavel mr-2"></i>View Bids
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center text-white/60 py-8">
+                <i class="fas fa-inbox text-4xl mb-4"></i>
+                <p>No jobs created yet. Create your first job above!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Create Job Modal -->
+<div id="createJobModal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50">
+    <div class="glass-effect rounded-2xl p-8 max-w-md w-full mx-4">
+        <h3 class="text-2xl font-bold text-white mb-6">
+            <i class="fas fa-plus-circle mr-2"></i>Create New Job
+        </h3>
+        <form method="post" action="{% url 'api_create_job' %}" id="createJobForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-white/80 text-sm font-bold mb-2">Container Digest</label>
+                <input type="text" name="container_digest" required
+                       class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40 text-white placeholder-white/50"
+                       placeholder="sha256:...">
+            </div>
+            <div class="mb-4">
+                <label class="block text-white/80 text-sm font-bold mb-2">Container File (Optional)</label>
+                <input type="file" name="container_file" accept=".tar,.zip,.docker"
+                       class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40 text-white placeholder-white/50">
+            </div>
+            <div class="mb-4">
+                <label class="block text-white/80 text-sm font-bold mb-2">Input CID</label>
+                <input type="text" name="input_cid" required
+                       class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40 text-white placeholder-white/50"
+                       placeholder="Qm...">
+            </div>
+            <div class="mb-4">
+                <label class="block text-white/80 text-sm font-bold mb-2">Input File (Optional)</label>
+                <input type="file" name="input_file" accept=".txt,.json,.csv,.zip"
+                       class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40 text-white placeholder-white/50">
+            </div>
+            <div class="mb-4">
+                <label class="block text-white/80 text-sm font-bold mb-2">Expected Output CID</label>
+                <input type="text" name="expected_output_cid" required
+                       class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40 text-white placeholder-white/50"
+                       placeholder="Qm...">
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label class="block text-white/80 text-sm font-bold mb-2">Payout (ETH)</label>
+                    <input type="number" step="0.001" name="payout_amount" required
+                           class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40 text-white placeholder-white/50"
+                           placeholder="0.5">
+                </div>
+                <div>
+                    <label class="block text-white/80 text-sm font-bold mb-2">Deadline (days)</label>
+                    <input type="number" name="deadline_days" required
+                           class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40 text-white placeholder-white/50"
+                           placeholder="7">
+                </div>
+            </div>
+            <div class="flex space-x-4">
+                <button type="submit" class="flex-1 glass-effect bg-green-500/20 hover:bg-green-500/30 text-white font-bold py-3 px-4 rounded-lg transition">
+                    <i class="fas fa-plus mr-2"></i>Create Job
+                </button>
+                <button type="button" onclick="hideCreateJobModal()" class="flex-1 glass-effect bg-red-500/20 hover:bg-red-500/30 text-white font-bold py-3 px-4 rounded-lg transition">
+                    <i class="fas fa-times mr-2"></i>Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showCreateJobModal() {
+    document.getElementById('createJobModal').classList.remove('hidden');
+}
+
+function hideCreateJobModal() {
+    document.getElementById('createJobModal').classList.add('hidden');
+}
+
+// Auto-fill demo data when files are uploaded
+function setupAutofill() {
+    const containerFileInput = document.querySelector('input[name="container_file"]');
+    const inputFileInput = document.querySelector('input[name="input_file"]');
+    const containerDigestInput = document.querySelector('input[name="container_digest"]');
+    const inputCidInput = document.querySelector('input[name="input_cid"]');
+    const expectedOutputInput = document.querySelector('input[name="expected_output_cid"]');
+    const payoutInput = document.querySelector('input[name="payout_amount"]');
+    const deadlineInput = document.querySelector('input[name="deadline_days"]');
+    
+    // Add event listeners for file uploads
+    if (containerFileInput) {
+        containerFileInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                // Auto-generate container digest
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Simulate SHA256 digest
+                    const digest = 'sha256:' + Array.from(e.target.result)
+                        .map(b => b.charCodeAt(0).toString(16).padStart(2, '0'))
+                        .join('')
+                        .substring(0, 64);
+                    containerDigestInput.value = digest;
+                    containerDigestInput.disabled = true;
+                };
+                reader.readAsArrayBuffer(file);
+            }
+        });
+    }
+    
+    if (inputFileInput) {
+        inputFileInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                // Auto-generate input CID
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Simulate IPFS CID
+                    const cid = 'Qm' + Array.from(e.target.result)
+                        .map(b => b.charCodeAt(0).toString(16).padStart(2, '0'))
+                        .join('')
+                        .substring(0, 32);
+                    inputCidInput.value = cid;
+                    inputCidInput.disabled = true;
+                };
+                reader.readAsArrayBuffer(file);
+            }
+        });
+    }
+    
+    // Auto-fill demo data when any file is uploaded
+    [containerFileInput, inputFileInput].forEach(input => {
+        if (input) {
+            input.addEventListener('change', function() {
+                // Fill in demo data
+                if (!expectedOutputInput.value) {
+                    expectedOutputInput.value = 'QmYwAPJzv5CZsnA625s7Xf2tT7crEiTy6RzrFmNqYUQrY7';
+                }
+                if (!payoutInput.value) {
+                    payoutInput.value = '0.5';
+                }
+                if (!deadlineInput.value) {
+                    deadlineInput.value = '7';
+                }
+            });
+        }
+    });
+}
+
+// Initialize autofill when page loads
+document.addEventListener('DOMContentLoaded', setupAutofill);
+
+// Handle job creation form submission
+const createJobForm = document.getElementById('createJobForm');
+if (createJobForm) {
+    createJobForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(createJobForm);
+        
+        try {
+            const response = await fetch(createJobForm.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                // Show success message in the UI
+                const successMessage = document.createElement('div');
+                successMessage.className = 'glass-effect bg-green-500/20 border border-green-500/30 text-white px-6 py-4 rounded-xl mb-6 relative';
+                successMessage.role = 'alert';
+                successMessage.innerHTML = `
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-green-400 text-2xl mr-3"></i>
+                        <div>
+                            <p class="font-bold">Success!</p>
+                            <p class="text-sm text-white/80">${result.message}</p>
+                        </div>
+                        <button onclick="this.parentElement.parentElement.remove()" 
+                                class="ml-auto text-white/50 hover:text-white transition">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Insert the message before the jobs list
+                const jobsSection = document.querySelector('.glass-effect.rounded-xl.p-6');
+                if (jobsSection) {
+                    jobsSection.parentNode.insertBefore(successMessage, jobsSection);
+                }
+                
+                // Hide the modal
+                hideCreateJobModal();
+                
+                // Reset form
+                createJobForm.reset();
+                
+                // Reload the page after a short delay to show the new job
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            } else {
+                // Show error message
+                alert('Error: ' + (result.error || 'Failed to create job'));
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred while creating the job. Please try again.');
+        }
+    });
+}
+
+async function viewBids(jobId) {
+    try {
+        const response = await fetch(`/api/jobs/${jobId}/`);
+        const job = await response.json();
+        
+        if (job.error) {
+            alert('Error: ' + job.error);
+            return;
+        }
+        
+        // Create bids list HTML
+        let bidsHtml = `
+            <h3 class="text-xl font-bold text-white mb-4">Bids for Job #${job.id}</h3>
+            <div class="space-y-4 max-h-96 overflow-y-auto pr-2">
+        `;
+        
+        if (job.bids && job.bids.length > 0) {
+            job.bids.forEach(bid => {
+                const statusText = bid.status === 0 ? 'Pending' : (bid.status === 1 ? 'Accepted' : 'Rejected');
+                const statusClass = bid.status === 0 ? 'bg-yellow-500/20 text-yellow-300' : 
+                                    (bid.status === 1 ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300');
+                
+                bidsHtml += `
+                    <div class="glass-effect rounded-lg p-4 text-white">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-2">
+                                    <span class="font-bold">Bid #${bid.id}</span>
+                                    <span class="ml-2 px-2 py-1 rounded text-xs ${statusClass}">
+                                        ${statusText}
+                                    </span>
+                                </div>
+                                <div class="text-sm mb-1">
+                                    <span class="text-white/60">Operator:</span>
+                                </div>
+                            </div>
+                            <div class="text-right ml-4">
+                                ${bid.status === 0 ? `
+                                    <div id="acceptBidTimer-${bid.id}" class="mb-2 text-xs text-yellow-300"></div>
+                                    <button id="acceptBidBtn-${bid.id}" onclick="acceptBid(${bid.id})" class="glass-effect bg-green-500/20 hover:bg-green-500/30 text-white font-bold py-2 px-4 rounded transition" disabled>
+                                        <i class="fas fa-clock mr-2"></i>Wait to Accept
+                                    </button>
+                                ` : bid.status === 1 ? `
+                                    <span class="text-green-300">Accepted</span>
+                                ` : `
+                                    <span class="text-red-300">Rejected</span>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            bidsHtml += `
+                <div class="text-center text-white/60 py-8">
+                    <i class="fas fa-inbox text-4xl mb-4"></i>
+                    <p>No bids for this job yet.</p>
+                </div>
+            `;
+        }
+        
+        bidsHtml += '</div>';
+        
+        // Create modal
+        const modal = document.createElement('div');
+        modal.id = 'bidsModal';
+        modal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50';
+        modal.innerHTML = `
+            <div class="glass-effect rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[80vh] flex flex-col">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-white">
+                        <i class="fas fa-gavel mr-2"></i>Bids for Job #${job.id}
+                    </h3>
+                    <button onclick="document.getElementById('bidsModal').remove()" 
+                            class="text-white/50 hover:text-white transition">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto pr-2">
+                    ${bidsHtml}
+                </div>
+            </div>
+        `;
+        
+        // Add modal to the page
+        document.body.appendChild(modal);
+        
+        // Start countdown timers for pending bids
+        startBidAcceptanceTimers(job);
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred while loading bids. Please try again.');
+    }
+}
+
+async function acceptBid(bidId) {
+    if (!confirm('Are you sure you want to accept this bid?')) {
+        return;
+    }
+    
+    try {
+        // Get CSRF token from multiple sources
+        const csrfToken = (document.querySelector('[name=csrfmiddlewaretoken]') && 
+                          document.querySelector('[name=csrfmiddlewaretoken]').value) || 
+                          getCookie('csrftoken') || 
+                          (document.querySelector('meta[name="csrf-token"]') && 
+                           document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
+        
+        console.log('CSRF Token:', csrfToken);
+        console.log('Bid ID:', bidId);
+        
+        const response = await fetch(`/api/bids/${bidId}/accept/`, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': csrfToken
+            }
+        });
+        
+        console.log('Response status:', response.status);
+        const result = await response.json();
+        console.log('Response data:', result);
+        
+        if (result.success) {
+            alert(result.message);
+            // Remove the modal and reload the page
+            const modal = document.getElementById('bidsModal');
+            if (modal) modal.remove();
+            window.location.reload();
+        } else {
+            // Show detailed error message
+            console.error('Bid acceptance error:', result);
+            alert('Error: ' + (result.error || 'Failed to accept bid'));
+        }
+    } catch (error) {
+        console.error('Network error:', error);
+        alert('An error occurred while accepting the bid. Please try again.');
+    }
+}
+
+// Verify work submission
+async function verifyWork(submissionId, action) {
+    if (!confirm(`Are you sure you want to ${action} this work submission?`)) {
+        return;
+    }
+    
+    try {
+        // Get CSRF token
+        const csrfToken = (document.querySelector('[name=csrfmiddlewaretoken]') && 
+                          document.querySelector('[name=csrfmiddlewaretoken]').value) || 
+                          getCookie('csrftoken') || 
+                          (document.querySelector('meta[name="csrf-token"]') && 
+                           document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
+        
+        console.log('CSRF Token:', csrfToken);
+        console.log('Submission ID:', submissionId);
+        console.log('Action:', action);
+        
+        const response = await fetch(`/api/submissions/${submissionId}/verify/`, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `action=${action}`
+        });
+        
+        console.log('Response status:', response.status);
+        const result = await response.json();
+        console.log('Response data:', result);
+        
+        if (result.success) {
+            alert(result.message);
+            window.location.reload();
+        } else {
+            console.error('Work verification error:', result);
+            alert('Error: ' + (result.error || 'Failed to verify work'));
+        }
+    } catch (error) {
+        console.error('Network error:', error);
+        alert('An error occurred while verifying work. Please try again.');
+    }
+}
+
+// Helper function to get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Countdown timer for bid acceptance
+function startBidAcceptanceTimers(jobData) {
+    jobData.bids.forEach(bid => {
+        if (bid.status === 0) { // Only for pending bids
+            const jobCreatedTime = new Date(jobData.created_at);
+            const waitTime = 5 * 60 * 1000; // 5 minutes in milliseconds
+            const acceptTime = new Date(jobCreatedTime.getTime() + waitTime);
+            
+            function updateTimer() {
+                const now = new Date();
+                const remaining = acceptTime - now;
+                
+                if (remaining > 0) {
+                    const minutes = Math.ceil(remaining / 60000);
+                    const seconds = Math.ceil((remaining % 60000) / 1000);
+                    
+                    const timerElement = document.getElementById(`acceptBidTimer-${bid.id}`);
+                    const buttonElement = document.getElementById(`acceptBidBtn-${bid.id}`);
+                    
+                    if (timerElement) {
+                        timerElement.textContent = `Wait ${minutes}m ${seconds}s to accept`;
+                    }
+                    
+                    if (buttonElement) {
+                        buttonElement.disabled = true;
+                        buttonElement.innerHTML = '<i class="fas fa-clock mr-2"></i>Wait to Accept';
+                    }
+                } else {
+                    // Enable accept button
+                    const timerElement = document.getElementById(`acceptBidTimer-${bid.id}`);
+                    const buttonElement = document.getElementById(`acceptBidBtn-${bid.id}`);
+                    
+                    if (timerElement) {
+                        timerElement.textContent = 'Ready to accept!';
+                        timerElement.className = 'mb-2 text-xs text-green-300';
+                    }
+                    
+                    if (buttonElement) {
+                        buttonElement.disabled = false;
+                        buttonElement.innerHTML = '<i class="fas fa-check mr-2"></i>Accept Bid';
+                        buttonElement.className = 'glass-effect bg-green-500/20 hover:bg-green-500/30 text-white font-bold py-2 px-4 rounded transition';
+                    }
+                }
+            }
+            
+            // Update immediately
+            updateTimer();
+            
+            // Then update every second
+            const intervalId = setInterval(() => {
+                const now = new Date();
+                const remaining = acceptTime - now;
+                
+                if (remaining > 0) {
+                    const minutes = Math.ceil(remaining / 60000);
+                    const seconds = Math.ceil((remaining % 60000) / 1000);
+                    
+                    const timerElement = document.getElementById(`acceptBidTimer-${bid.id}`);
+                    const buttonElement = document.getElementById(`acceptBidBtn-${bid.id}`);
+                    
+                    if (timerElement) {
+                        timerElement.textContent = `Wait ${minutes}m ${seconds}s to accept`;
+                    }
+                    
+                    if (buttonElement) {
+                        buttonElement.disabled = true;
+                        buttonElement.innerHTML = '<i class="fas fa-clock mr-2"></i>Wait to Accept';
+                    }
+                } else {
+                    // Enable accept button and clear interval
+                    clearInterval(intervalId);
+                    
+                    const timerElement = document.getElementById(`acceptBidTimer-${bid.id}`);
+                    const buttonElement = document.getElementById(`acceptBidBtn-${bid.id}`);
+                    
+                    if (timerElement) {
+                        timerElement.textContent = 'Ready to accept!';
+                        timerElement.className = 'mb-2 text-xs text-green-300';
+                    }
+                    
+                    if (buttonElement) {
+                        buttonElement.disabled = false;
+                        buttonElement.innerHTML = '<i class="fas fa-check mr-2"></i>Accept Bid';
+                        buttonElement.className = 'glass-effect bg-green-500/20 hover:bg-green-500/30 text-white font-bold py-2 px-4 rounded transition';
+                    }
+                }
+            }, 1000);
+            
+            // Store interval ID to clear later if needed
+            window[`bidTimer_${bid.id}`] = intervalId;
+        }
+    });
+}
+</script>
+{% endblock %}

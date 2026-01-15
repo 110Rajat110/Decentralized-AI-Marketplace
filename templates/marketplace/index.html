@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Marketplace - Decentralized Computing Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Header -->
+    <header class="glass-effect text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-network-wired text-3xl animate-pulse"></i>
+                    <h1 class="text-2xl font-bold">AI Marketplace</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'auth' %}" class="text-white/80 hover:text-white transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Access Platform
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="container mx-auto px-4 py-16">
+        <div class="text-center text-white mb-16">
+            <h2 class="text-5xl font-bold mb-6 animate-float">
+                Decentralized AI Computing Platform
+            </h2>
+            <p class="text-xl text-white/90 max-w-3xl mx-auto mb-8">
+                Connect AI compute providers with users through secure blockchain transactions. 
+                Transparent, efficient, and decentralized computing marketplace.
+            </p>
+            <div class="flex justify-center space-x-4">
+                <a href="{% url 'auth' %}" class="glass-effect px-8 py-4 rounded-lg font-semibold hover:bg-white/20 transition">
+                    <i class="fas fa-rocket mr-2"></i>Get Started
+                </a>
+                <a href="#features" class="glass-effect px-8 py-4 rounded-lg font-semibold hover:bg-white/20 transition">
+                    <i class="fas fa-info-circle mr-2"></i>Learn More
+                </a>
+            </div>
+        </div>
+
+        <!-- Platform Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-16">
+            <div class="glass-effect rounded-xl p-6 card-hover text-white text-center">
+                <i class="fas fa-users text-3xl mb-4 text-blue-400"></i>
+                <div class="text-3xl font-bold">247</div>
+                <p class="text-white/80">Active Users</p>
+            </div>
+            <div class="glass-effect rounded-xl p-6 card-hover text-white text-center">
+                <i class="fas fa-microchip text-3xl mb-4 text-green-400"></i>
+                <div class="text-3xl font-bold">42</div>
+                <p class="text-white/80">Active Jobs</p>
+            </div>
+            <div class="glass-effect rounded-xl p-6 card-hover text-white text-center">
+                <i class="fas fa-cube text-3xl mb-4 text-purple-400"></i>
+                <div class="text-3xl font-bold">1,234</div>
+                <p class="text-white/80">Blocks Mined</p>
+            </div>
+            <div class="glass-effect rounded-xl p-6 card-hover text-white text-center">
+                <i class="fas fa-coins text-3xl mb-4 text-yellow-400"></i>
+                <div class="text-3xl font-bold">156.8</div>
+                <p class="text-white/80">ETH Volume</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="container mx-auto px-4 py-16">
+        <h3 class="text-3xl font-bold text-white text-center mb-12">
+            Platform Features
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div class="glass-effect rounded-xl p-6 card-hover text-white">
+                <i class="fas fa-shield-alt text-3xl mb-4 text-blue-400"></i>
+                <h4 class="text-xl font-bold mb-3">Secure Transactions</h4>
+                <p class="text-white/80">All payments and job contracts secured by blockchain technology with smart contract automation.</p>
+            </div>
+            <div class="glass-effect rounded-xl p-6 card-hover text-white">
+                <i class="fas fa-users text-3xl mb-4 text-green-400"></i>
+                <h4 class="text-xl font-bold mb-3">Multi-Role System</h4>
+                <p class="text-white/80">Separate interfaces for job requesters, compute providers, and platform administrators.</p>
+            </div>
+            <div class="glass-effect rounded-xl p-6 card-hover text-white">
+                <i class="fas fa-chart-line text-3xl mb-4 text-purple-400"></i>
+                <h4 class="text-xl font-bold mb-3">Real-time Monitoring</h4>
+                <p class="text-white/80">Live tracking of jobs, bids, and blockchain transactions with detailed analytics.</p>
+            </div>
+            <div class="glass-effect rounded-xl p-6 card-hover text-white">
+                <i class="fas fa-file-contract text-3xl mb-4 text-orange-400"></i>
+                <h4 class="text-xl font-bold mb-3">Smart Contracts</h4>
+                <p class="text-white/80">Automated job creation, bidding, and payment distribution through smart contracts.</p>
+            </div>
+            <div class="glass-effect rounded-xl p-6 card-hover text-white">
+                <i class="fas fa-gavel text-3xl mb-4 text-red-400"></i>
+                <h4 class="text-xl font-bold mb-3">Fair Bidding</h4>
+                <p class="text-white/80">Transparent bidding system where compute providers compete for AI jobs.</p>
+            </div>
+            <div class="glass-effect rounded-xl p-6 card-hover text-white">
+                <i class="fas fa-cube text-3xl mb-4 text-teal-400"></i>
+                <h4 class="text-xl font-bold mb-3">Blockchain Integration</h4>
+                <p class="text-white/80">Complete blockchain solution with mining, transactions, and address management.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="container mx-auto px-4 py-16">
+        <h3 class="text-3xl font-bold text-white text-center mb-12">
+            How It Works
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="text-center text-white">
+                <div class="glass-effect rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+                    <i class="fas fa-user-plus text-2xl"></i>
+                </div>
+                <h4 class="font-bold mb-2">1. Register</h4>
+                <p class="text-white/80 text-sm">Create account as requester or provider</p>
+            </div>
+            <div class="text-center text-white">
+                <div class="glass-effect rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+                    <i class="fas fa-plus-circle text-2xl"></i>
+                </div>
+                <h4 class="font-bold mb-2">2. Create Job</h4>
+                <p class="text-white/80 text-sm">Requester posts AI computing job</p>
+            </div>
+            <div class="text-center text-white">
+                <div class="glass-effect rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+                    <i class="fas fa-hammer text-2xl"></i>
+                </div>
+                <h4 class="font-bold mb-2">3. Bid & Execute</h4>
+                <p class="text-white/80 text-sm">Providers bid and complete jobs</p>
+            </div>
+            <div class="text-center text-white">
+                <div class="glass-effect rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+                    <i class="fas fa-coins text-2xl"></i>
+                </div>
+                <h4 class="font-bold mb-2">4. Get Paid</h4>
+                <p class="text-white/80 text-sm">Smart contract releases payment</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Section -->
+    <section class="container mx-auto px-4 py-16">
+        <h3 class="text-3xl font-bold text-white text-center mb-12">
+            Technology Stack
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="glass-effect rounded-xl p-6 text-white">
+                <h4 class="text-xl font-bold mb-4 text-blue-400">Frontend</h4>
+                <ul class="space-y-2 text-white/80">
+                    <li><i class="fas fa-check text-green-400 mr-2"></i>HTML5 & CSS3</li>
+                    <li><i class="fas fa-check text-green-400 mr-2"></i>JavaScript ES6+</li>
+                    <li><i class="fas fa-check text-green-400 mr-2"></i>Tailwind CSS</li>
+                    <li><i class="fas fa-check text-green-400 mr-2"></i>Responsive Design</li>
+                </ul>
+            </div>
+            <div class="glass-effect rounded-xl p-6 text-white">
+                <h4 class="text-xl font-bold mb-4 text-green-400">Backend</h4>
+                <ul class="space-y-2 text-white/80">
+                    <li><i class="fas fa-check text-green-400 mr-2"></i>Python Django</li>
+                    <li><i class="fas fa-check text-green-400 mr-2"></i>RESTful APIs</li>
+                    <li><i class="fas fa-check text-green-400 mr-2"></i>Authentication System</li>
+                    <li><i class="fas fa-check text-green-400 mr-2"></i>Database Integration</li>
+                </ul>
+            </div>
+            <div class="glass-effect rounded-xl p-6 text-white">
+                <h4 class="text-xl font-bold mb-4 text-purple-400">Blockchain</h4>
+                <ul class="space-y-2 text-white/80">
+                    <li><i class="fas fa-check text-green-400 mr-2"></i>Smart Contracts</li>
+                    <li><i class="fas fa-check text-green-400 mr-2"></i>Transaction Processing</li>
+                    <li><i class="fas fa-check text-green-400 mr-2"></i>Block Mining</li>
+                    <li><i class="fas fa-check text-green-400 mr-2"></i>Address Management</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="container mx-auto px-4 py-16">
+        <div class="glass-effect rounded-2xl p-12 text-center text-white">
+            <h3 class="text-3xl font-bold mb-6">
+                Ready to Join the Decentralized AI Revolution?
+            </h3>
+            <p class="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
+                Start using the platform today to access distributed AI computing resources or 
+                monetize your GPU capabilities through secure blockchain transactions.
+            </p>
+            <div class="flex justify-center space-x-4">
+                <a href="{% url 'auth' %}" class="glass-effect px-8 py-4 rounded-lg font-semibold hover:bg-white/20 transition">
+                    <i class="fas fa-user-plus mr-2"></i>Sign Up Now
+                </a>
+                <a href="{% url 'blockchain' %}" class="glass-effect px-8 py-4 rounded-lg font-semibold hover:bg-white/20 transition">
+                    <i class="fas fa-cube mr-2"></i>View Blockchain
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="glass-effect text-white mt-16">
+        <div class="container mx-auto px-4 py-8">
+            <div class="text-center">
+                <p class="text-white/80">
+                    <i class="fas fa-network-wired mr-2"></i>AI Marketplace - Decentralized Computing Platform
+                    <span class="mx-4">|</span>
+                    <i class="fas fa-cube mr-2"></i>Powered by Django & Blockchain
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="fixed top-4 right-4 z-50 space-y-2">
+            {% for message in messages %}
+                <div class="glass-effect text-white px-6 py-3 rounded-lg {% if message.tags == 'error' %}bg-red-500/20 border-red-400/30{% else %}bg-green-500/20 border-green-400/30{% endif %}">
+                    <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% else %}fa-check-circle{% endif %} mr-2"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</body>
+</html>

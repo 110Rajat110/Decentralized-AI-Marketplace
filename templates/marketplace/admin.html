@@ -1,0 +1,99 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}Admin Dashboard - AI Marketplace{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- User Info -->
+    <div class="glass-effect rounded-xl p-6 mb-8 text-white">
+        <div class="flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-bold mb-2">
+                    <i class="fas fa-shield-alt mr-2"></i>Admin Dashboard
+                </h2>
+                <p class="text-white/80">Welcome back, {{ user.get_full_name|default:user.username }}!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="glass-effect rounded-xl p-6 text-white text-center">
+            <i class="fas fa-users text-3xl mb-4 text-blue-400"></i>
+            <div class="text-3xl font-bold">{{ stats.total_users }}</div>
+            <p class="text-white/80">Total Users</p>
+        </div>
+        <div class="glass-effect rounded-xl p-6 text-white text-center">
+            <i class="fas fa-tasks text-3xl mb-4 text-green-400"></i>
+            <div class="text-3xl font-bold">{{ stats.total_jobs }}</div>
+            <p class="text-white/80">Total Jobs</p>
+        </div>
+        <div class="glass-effect rounded-xl p-6 text-white text-center">
+            <i class="fas fa-gavel text-3xl mb-4 text-purple-400"></i>
+            <div class="text-3xl font-bold">{{ stats.total_bids }}</div>
+            <p class="text-white/80">Total Bids</p>
+        </div>
+        <div class="glass-effect rounded-xl p-6 text-white text-center">
+            <i class="fas fa-check-circle text-3xl mb-4 text-yellow-400"></i>
+            <div class="text-3xl font-bold">{{ stats.completed_jobs }}</div>
+            <p class="text-white/80">Completed Jobs</p>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="glass-effect rounded-xl p-6">
+            <h3 class="text-xl font-bold text-white mb-6">
+                <i class="fas fa-clock mr-2"></i>Recent Jobs
+            </h3>
+            <div class="space-y-3">
+                {% for job in recent_jobs %}
+                <div class="glass-effect rounded-lg p-3 text-white">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <span class="font-bold">Job #{{ job.id }}</span>
+                            <span class="ml-2 px-2 py-1 rounded text-xs
+                                {% if job.status == 0 %}bg-blue-500/20 text-blue-300{% elif job.status == 1 %}bg-yellow-500/20 text-yellow-300{% elif job.status == 2 %}bg-orange-500/20 text-orange-300{% elif job.status == 3 %}bg-purple-500/20 text-purple-300{% elif job.status == 4 %}bg-green-500/20 text-green-300{% else %}bg-gray-500/20 text-gray-300{% endif %}">
+                                {% if job.status == 0 %}Open{% elif job.status == 1 %}Bidding{% elif job.status == 2 %}Assigned{% elif job.status == 3 %}Running{% elif job.status == 4 %}Completed{% else %}Other{% endif %}
+                            </span>
+                        </div>
+                        <div class="text-sm text-white/60">
+                            {{ job.created_at|date:"M d, Y H:i" }}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center text-white/60 py-4">
+                    <p>No recent jobs</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="glass-effect rounded-xl p-6">
+            <h3 class="text-xl font-bold text-white mb-6">
+                <i class="fas fa-gavel mr-2"></i>Recent Bids
+            </h3>
+            <div class="space-y-3">
+                {% for bid in recent_bids %}
+                <div class="glass-effect rounded-lg p-3 text-white">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <span class="font-bold">Job #{{ bid.job.id }}</span>
+                            <span class="ml-2 text-sm">{{ bid.bid_amount }} ETH</span>
+                        </div>
+                        <div class="text-sm text-white/60">
+                            {{ bid.created_at|date:"M d, Y H:i" }}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center text-white/60 py-4">
+                    <p>No recent bids</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

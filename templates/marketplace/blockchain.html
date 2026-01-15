@@ -1,0 +1,155 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}Blockchain Monitor - AI Marketplace{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="glass-effect rounded-xl p-6 mb-8 text-white">
+        <h2 class="text-2xl font-bold mb-2">
+            <i class="fas fa-cube mr-2"></i>Blockchain Monitor
+        </h2>
+        <p class="text-white/80">Real-time blockchain activity and transaction monitoring</p>
+    </div>
+
+    <!-- Blockchain Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="glass-effect rounded-xl p-6 text-white text-center">
+            <i class="fas fa-cubes text-3xl mb-4 text-blue-400"></i>
+            <div class="text-3xl font-bold">1,234</div>
+            <p class="text-white/80">Block Height</p>
+        </div>
+        <div class="glass-effect rounded-xl p-6 text-white text-center">
+            <i class="fas fa-exchange-alt text-3xl mb-4 text-green-400"></i>
+            <div class="text-3xl font-bold">42</div>
+            <p class="text-white/80">Pending Tx</p>
+        </div>
+        <div class="glass-effect rounded-xl p-6 text-white text-center">
+            <i class="fas fa-network-wired text-3xl mb-4 text-purple-400"></i>
+            <div class="text-3xl font-bold">8</div>
+            <p class="text-white/80">Active Nodes</p>
+        </div>
+        <div class="glass-effect rounded-xl p-6 text-white text-center">
+            <i class="fas fa-tachometer-alt text-3xl mb-4 text-yellow-400"></i>
+            <div class="text-3xl font-bold">15.2</div>
+            <p class="text-white/80">Gas Price</p>
+        </div>
+    </div>
+
+    <!-- Network Status -->
+    <div class="glass-effect rounded-xl p-6 mb-8">
+        <h3 class="text-xl font-bold text-white mb-6">
+            <i class="fas fa-heartbeat mr-2"></i>Network Status
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="text-center text-white">
+                <div class="text-2xl font-bold text-green-400 mb-2">Healthy</div>
+                <p class="text-white/80">Network Status</p>
+            </div>
+            <div class="text-center text-white">
+                <div class="text-2xl font-bold text-blue-400 mb-2">12.5 ms</div>
+                <p class="text-white/80">Block Time</p>
+            </div>
+            <div class="text-center text-white">
+                <div class="text-2xl font-bold text-purple-400 mb-2">1.2M</div>
+                <p class="text-white/80">Hash Rate</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="glass-effect rounded-xl p-6">
+        <h3 class="text-xl font-bold text-white mb-6">
+            <i class="fas fa-history mr-2"></i>Recent Transactions
+        </h3>
+        <div class="space-y-4">
+            <div class="glass-effect rounded-lg p-4 text-white">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-plus-circle text-green-400 mr-2"></i>
+                            <span class="font-bold">Job Created</span>
+                            <span class="ml-2 px-2 py-1 rounded text-xs bg-green-500/20 text-green-300">0x1234...5678</span>
+                        </div>
+                        <div class="text-sm text-white/80">
+                            <div>Job #42 - Container Deployment</div>
+                            <div>From: 0xf39F...92266</div>
+                        </div>
+                    </div>
+                    <div class="text-right text-white/60">
+                        <div>2 minutes ago</div>
+                        <div>Block #1,234</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-effect rounded-lg p-4 text-white">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-gavel text-blue-400 mr-2"></i>
+                            <span class="font-bold">Bid Placed</span>
+                            <span class="ml-2 px-2 py-1 rounded text-xs bg-blue-500/20 text-blue-300">0x5678...9ABC</span>
+                        </div>
+                        <div class="text-sm text-white/80">
+                            <div>Job #42 - 0.3 ETH</div>
+                            <div>From: 0x3C44...293BC</div>
+                        </div>
+                    </div>
+                    <div class="text-right text-white/60">
+                        <div>5 minutes ago</div>
+                        <div>Block #1,233</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-effect rounded-lg p-4 text-white">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-check-circle text-purple-400 mr-2"></i>
+                            <span class="font-bold">Job Completed</span>
+                            <span class="ml-2 px-2 py-1 rounded text-xs bg-purple-500/20 text-purple-300">0x9ABC...DEF0</span>
+                        </div>
+                        <div class="text-sm text-white/80">
+                            <div>Job #41 - Payment Released</div>
+                            <div>To: 0x3C44...293BC</div>
+                        </div>
+                    </div>
+                    <div class="text-right text-white/60">
+                        <div>15 minutes ago</div>
+                        <div>Block #1,232</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="text-center mt-8">
+        <div class="glass-effect rounded-xl p-6 inline-block">
+            <h3 class="text-lg font-bold text-white mb-4">Simulate Blockchain Actions</h3>
+            <div class="flex space-x-4">
+                <button onclick="simulateMining()" class="glass-effect bg-orange-500/20 hover:bg-orange-500/30 text-white font-bold py-2 px-4 rounded transition">
+                    <i class="fas fa-hammer mr-2"></i>Mine Block
+                </button>
+                <button onclick="simulateTransaction()" class="glass-effect bg-blue-500/20 hover:bg-blue-500/30 text-white font-bold py-2 px-4 rounded transition">
+                    <i class="fas fa-exchange-alt mr-2"></i>Create Transaction
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function simulateMining() {
+    alert('Mining simulation started! This would connect to real blockchain in production.');
+}
+
+function simulateTransaction() {
+    alert('Transaction simulation started! This would create real blockchain transactions in production.');
+}
+</script>
+{% endblock %}

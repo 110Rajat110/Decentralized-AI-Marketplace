@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CSRF Test</title>
+</head>
+<body>
+    <h1>CSRF Token Test</h1>
+    <p>Open browser console to see CSRF token</p>
+    
+    <script>
+        // Test CSRF token retrieval
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        console.log('CSRF Token from meta:', csrfToken);
+        
+        // Test cookie retrieval
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        const cookieToken = getCookie('csrftoken');
+        console.log('CSRF Token from cookie:', cookieToken);
+        
+        // Test form field
+        const formToken = document.querySelector('[name=csrfmiddlewaretoken]?.value');
+        console.log('CSRF Token from form:', formToken);
+    </script>
+</body>
+</html>
